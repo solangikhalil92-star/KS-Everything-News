@@ -2034,6 +2034,7 @@
         let totalFetchedCount = 0;
         let isAutoStreaming = true;
         let streamTimer = null;
+        let isRefreshingFeeds = false;
         let speechSynth = window.speechSynthesis;
         let currentUtterance = null;
         let currentActiveArticle = null;
@@ -2231,40 +2232,49 @@
 
         // ===== 6. RSS Feed Fetcher for Big Sites (Express Tribune, BBC, TechCrunch) =====
         async function fetchRssFeed(feed) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 12000);
             try {
                 const proxyUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-                const res = await fetch(proxyUrl);
-                if (!res.ok) throw new Error('Proxy response ' + res.status);
+                const res = await fetch(proxyUrl, { signal: controller.signal, cache: 'no-store' });
+                if (!res.ok) throw new Error('RSS proxy HTTP ' + res.status);
                 const data = await res.json();
-                if (data.status === 'ok' && Array.isArray(data.items)) {
-                    return data.items.slice(0, 6).map(it => {
-                        let img = it.thumbnail || (it.enclosure ? it.enclosure.link : '');
-                        if (!img && it.description) {
-                            const m = it.description.match(/<img[^>]+src=["']([^"'>]+)["']/i);
-                            if (m) img = m[1];
-                        }
-                        if (!img) {
-                            img = getFallbackImageForCategory(feed.category);
-                        }
-
-                        const cleanSnippet = (it.description || '').replace(/<[^>]+>/g, '').trim().substring(0, 160);
-
-                        return {
-                            title: it.title,
-                            category: feed.category,
-                            image: img,
-                            author: it.author || feed.name,
-                            time: formatTimeAgo(it.pubDate),
-                            sourceUrl: it.link || feed.fallbackUrl,
-                            sourceName: feed.name,
-                            content: cleanSnippet || it.title
-                        };
-                    });
+                if (data.status !== 'ok' || !Array.isArray(data.items)) {
+                    throw new Error(data.message || 'Invalid RSS response');
                 }
-            } catch(e) {
-                console.warn('RSS fetch notice for ' + feed.name + ':', e.message);
+
+                return data.items.slice(0, 8).map(it => {
+                    const title = String(it.title || '').trim();
+                    const sourceUrl = String(it.link || '').trim();
+                    if (!title || !/^https?:\\/\\//i.test(sourceUrl)) return null;
+
+                    let img = it.thumbnail || (it.enclosure && it.enclosure.link) || '';
+                    if (!img && it.description) {
+                        const match = String(it.description).match(/<img[^>]+src=["']([^"'>]+)["']/i);
+                        if (match) img = match[1];
+                    }
+                    if (!img) img = getFallbackImageForCategory(feed.category);
+
+                    const rawDescription = String(it.description || it.content || '');
+                    const cleanSnippet = rawDescription.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().substring(0, 220);
+
+                    return {
+                        title,
+                        category: feed.category,
+                        image: img,
+                        author: it.author || feed.name,
+                        time: formatTimeAgo(it.pubDate),
+                        sourceUrl,
+                        sourceName: feed.name,
+                        content: cleanSnippet || 'Open the original publisher link for the full report.'
+                    };
+                }).filter(Boolean);
+            } catch (e) {
+                console.warn('RSS fetch failed for ' + feed.name + ':', e.name === 'AbortError' ? 'request timed out' : e.message);
+                return [];
+            } finally {
+                clearTimeout(timeout);
             }
-            return [];
         }
 
         // Helper: format relative time
@@ -2471,49 +2481,99 @@
         }
 
         // ===== 10. Live Feed Refresh Orchestrator =====
+        function getArticleDedupeKey(item) {
+            const raw = item && (item.sourceUrl || item.title) || '';
+            try {
+                const u = new URL(raw, window.location.href);
+                u.hash = '';
+                ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(k => u.searchParams.delete(k));
+                return u.href.replace(/\\/$/, '').toLowerCase();
+            } catch (e) {
+                return String(raw).trim().toLowerCase();
+            }
+        }
+
         async function refreshAllLiveFeeds(showManualToast = false) {
+            if (isRefreshingFeeds) {
+                if (showManualToast) showToast('A live feed refresh is already running.');
+                return;
+            }
+
+            isRefreshingFeeds = true;
             const refreshBtn = document.getElementById('refreshFeedsBtn');
             const refreshText = document.getElementById('refreshBtnText');
+            const status = document.getElementById('syncStatusText');
             if (refreshBtn) refreshBtn.classList.add('active-refresh');
             if (refreshText) refreshText.textContent = 'Fetching Live...';
+            if (status) status.textContent = 'Checking publisher feeds in parallel…';
 
-            let newLiveItems = [];
-            const knownItems = new Set(allArticles.map(item => item.sourceUrl || item.title));
+            try {
+                const jobs = [
+                    ...bloggerNetworkBlogs.map(blog => ({
+                        label: blog.name,
+                        run: () => fetchBloggerPosts(blog)
+                    })),
+                    ...rssFeedSources.map(feed => ({
+                        label: feed.name,
+                        run: () => fetchRssFeed(feed)
+                    }))
+                ];
 
-            // 1. Fetch from Blogger Network
-            for (const blog of bloggerNetworkBlogs) {
-                try {
-                    const posts = await fetchBloggerPosts(blog);
-                    if (posts && posts.length) posts.forEach(p => { const k=p.sourceUrl||p.title;if(k&&!knownItems.has(k)){knownItems.add(k);newLiveItems.push(p);} });
-                } catch(e) {}
-            }
+                const results = await Promise.allSettled(jobs.map(job => job.run()));
+                const knownItems = new Set(allArticles.map(getArticleDedupeKey));
+                const freshItems = [];
+                let sourcesWithStories = 0;
+                let failedSources = 0;
 
-            // 2. Fetch from Big RSS Sources
-            for (const feed of rssFeedSources) {
-                try {
-                    const rssItems = await fetchRssFeed(feed);
-                    if (rssItems && rssItems.length) rssItems.forEach(p => { const k=p.sourceUrl||p.title;if(k&&!knownItems.has(k)){knownItems.add(k);newLiveItems.push(p);} });
-                } catch(e) {}
-            }
+                results.forEach((result, index) => {
+                    if (result.status !== 'fulfilled') {
+                        failedSources++;
+                        console.warn('Publisher feed failed:', jobs[index].label, result.reason);
+                        return;
+                    }
+                    const items = Array.isArray(result.value) ? result.value : [];
+                    if (items.length) sourcesWithStories++;
+                    items.forEach(item => {
+                        const key = getArticleDedupeKey(item);
+                        if (key && !knownItems.has(key)) {
+                            knownItems.add(key);
+                            freshItems.push(item);
+                        }
+                    });
+                });
 
-            if (refreshBtn) refreshBtn.classList.remove('active-refresh');
-            if (refreshText) refreshText.textContent = 'Fetch Latest News';
-            const countEl=document.getElementById('totalFetchedCount');if(countEl)countEl.textContent=String(allArticles.length);
+                if (freshItems.length) {
+                    allArticles = [...freshItems, ...allArticles].slice(0, 180);
+                    freshItems.forEach(item => addPostToGrid(item, true));
+                    updateBreakingTicker(allArticles);
+                    updateHeroSection(allArticles);
+                    updatePopularWidget(allArticles);
+                }
 
-            if (newLiveItems.length > 0) {
-                allArticles = [...newLiveItems, ...allArticles];
-                newLiveItems.forEach(item => addPostToGrid(item, true));
-                updateBreakingTicker(allArticles);
-                updateHeroSection(allArticles);
-                updatePopularWidget(allArticles);
+                const countEl = document.getElementById('totalFetchedCount');
+                if (countEl) countEl.textContent = String(allArticles.length);
 
-                const status=document.getElementById('syncStatusText');
-                if(status)status.textContent=`Connected feeds: ${allArticles.length} unique stories loaded; checked just now.`;
-                if(showManualToast)showToast(`Loaded ${newLiveItems.length} new publisher stories.`);
-            } else {
-                const status=document.getElementById('syncStatusText');
-                if(status&&allArticles.length===0)status.textContent='No publisher feed returned stories. Retry later; no sample content is displayed.';
-                if(showManualToast)showToast(allArticles.length?'No new publisher stories found.':'No feed data is available right now.');
+                const checkedAt = new Date().toLocaleTimeString('en-PK', {
+                    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+                });
+                const totalSources = jobs.length;
+                if (status) {
+                    status.textContent = `Live check ${checkedAt}: ${sourcesWithStories}/${totalSources} sources returned stories; ${freshItems.length} new, ${allArticles.length} unique stories available${failedSources ? `; ${failedSources} source request(s) failed` : ''}.`;
+                }
+
+                if (showManualToast) {
+                    showToast(freshItems.length
+                        ? `Fetched ${freshItems.length} new stories from live publishers.`
+                        : 'No new publisher stories were found in this check.');
+                }
+            } catch (e) {
+                console.error('Live feed refresh failed:', e);
+                if (status) status.textContent = 'Live feed check failed. Please retry; no sample stories are substituted.';
+                if (showManualToast) showToast('Live feed refresh failed. Please try again.');
+            } finally {
+                isRefreshingFeeds = false;
+                if (refreshBtn) refreshBtn.classList.remove('active-refresh');
+                if (refreshText) refreshText.textContent = 'Fetch Latest News';
             }
         }
 
