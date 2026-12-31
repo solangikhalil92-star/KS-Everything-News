@@ -2176,7 +2176,13 @@
                         let link = `https://${blogConfig.domain}/`;
                         if (entry.link) {
                             const alt = entry.link.find(l => l.rel === 'alternate');
-                            if (alt && alt.href) link = alt.href;
+                            const candidate = safeHttpUrl(alt && alt.href);
+                            if (candidate) {
+                                try {
+                                    const parsed = new URL(candidate);
+                                    if (parsed.hostname === blogConfig.domain) link = parsed.href;
+                                } catch (e) {}
+                            }
                         }
                         
                         let title = entry.title && entry.title.$t ? entry.title.$t : `Latest Post from ${blogConfig.name}`;
@@ -2255,7 +2261,7 @@
                         const match = String(it.description).match(/<img[^>]+src=["']([^"'>]+)["']/i);
                         if (match) img = match[1];
                     }
-                    if (!img) img = getFallbackImageForCategory(feed.category);
+                    img = safeHttpUrl(img) || getFallbackImageForCategory(feed.category);
 
                     const rawDescription = String(it.description || it.content || '');
                     const cleanSnippet = rawDescription.replace(/<[^>]+>/g, ' ').trim().substring(0, 220);
@@ -2315,10 +2321,10 @@
             const snippet = item.content ? item.content.substring(0, 105) + (item.content.length > 105 ? '...' : '') : 'Open the publisher link for the full report.';
             
             // Append UTM parameters so destination site tracks traffic coming from K.S Everything Hub
-            let trackedSourceUrl = item.sourceUrl || '#';
+            let trackedSourceUrl = safeHttpUrl(item.sourceUrl) || '#';
             try {
                 const u = new URL(trackedSourceUrl);
-                if (!u.searchParams.has('utm_source')) {
+                if (trackedSourceUrl !== '#' && !u.searchParams.has('utm_source')) {
                     u.searchParams.set('utm_source', 'kseverything');
                     u.searchParams.set('utm_medium', 'news_hub');
                     trackedSourceUrl = u.toString();
@@ -2336,7 +2342,7 @@
             card.className = 'news-card';
             card.innerHTML = `
                 <div class="card-img">
-                    <img src="${item.image}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.src='${getFallbackImageForCategory(item.category)}'">
+                    <img src="${escapeHtml(safeHttpUrl(item.image) || getFallbackImageForCategory(item.category))}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.src='${getFallbackImageForCategory(item.category)}'">
                     <span class="tag">${tagText}</span>
                     <a href="${trackedSourceUrl}" target="_blank" rel="noopener noreferrer" class="source-badge-link" onclick="event.stopPropagation()" title="Open Original: ${sourceHostname}">
                         🌐 ${sourceHostname} ↗
@@ -2356,7 +2362,7 @@
                         <button class="preview-btn" onclick="event.stopPropagation(); openModalFromItemIndex('${encodeURIComponent(JSON.stringify(item))}')">
                             📖 Read
                         </button>
-                        <button class="share-card-btn" title="Share directly to WhatsApp" onclick="event.stopPropagation(); shareDirectToWhatsApp('${escapeQuotes(item.title)}', '${trackedSourceUrl}')">
+                        <button class="share-card-btn" title="Share directly to WhatsApp" type="button">
                             💬
                         </button>
                         <button class="bookmark-btn ${isSaved ? 'saved' : ''}" title="Save / Bookmark article" onclick="event.stopPropagation(); toggleBookmark(this, '${escapeQuotes(item.title)}', '${encodeURIComponent(JSON.stringify(item))}')">
@@ -2366,6 +2372,14 @@
                 </div>
             `;
 
+            const shareButton = card.querySelector('.share-card-btn');
+            if (shareButton) {
+                shareButton.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    shareDirectToWhatsApp(item.title || 'News story', trackedSourceUrl);
+                });
+            }
+
             card.addEventListener('click', () => {
                 openModal(item.title, tagText, item.image, `${item.author || 'News Desk'} | ${item.time || 'Live'}`, item.content, trackedSourceUrl);
             });
@@ -2373,11 +2387,21 @@
             return card;
         }
 
+        function safeHttpUrl(value) {
+            try {
+                const url = new URL(String(value || '').trim(), window.location.href);
+                if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+                return url.href;
+            } catch (e) {
+                return '';
+            }
+        }
+
         function escapeHtml(str) {
-            return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
         function escapeQuotes(str) {
-            return (str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            return String(str == null ? '' : str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
         }
 
         // ===== 8. Inject Post into Category Grid =====
