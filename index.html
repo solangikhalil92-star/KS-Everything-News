@@ -2157,7 +2157,7 @@
                 
                 const timer = setTimeout(() => {
                     cleanup();
-                    resolve([]);
+                    reject(new Error('Blogger feed timed out: ' + blogConfig.domain));
                 }, 7000);
 
                 function cleanup() {
@@ -2223,7 +2223,7 @@
 
                 script.onerror = function() {
                     cleanup();
-                    resolve([]);
+                    reject(new Error('Blogger feed failed: ' + blogConfig.domain));
                 };
 
                 document.head.appendChild(script);
@@ -2271,7 +2271,7 @@
                 }).filter(Boolean);
             } catch (e) {
                 console.warn('RSS fetch failed for ' + feed.name + ':', e.name === 'AbortError' ? 'request timed out' : e.message);
-                return [];
+                throw e;
             } finally {
                 clearTimeout(timeout);
             }
