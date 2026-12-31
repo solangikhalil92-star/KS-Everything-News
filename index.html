@@ -2150,7 +2150,7 @@
 
         // ===== 5. Client-Side Blogger JSONP Fetcher (Bypasses CORS 100%) =====
         function fetchBloggerPosts(blogConfig) {
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 const cbName = 'blogger_cb_' + Math.random().toString(36).substring(2, 9);
                 const script = document.createElement('script');
                 script.src = `https://${blogConfig.domain}/feeds/posts/default?alt=json-in-script&callback=${cbName}&max-results=6`;
@@ -2246,7 +2246,9 @@
                 return data.items.slice(0, 8).map(it => {
                     const title = String(it.title || '').trim();
                     const sourceUrl = String(it.link || '').trim();
-                    if (!title || !/^https?:\\/\\//i.test(sourceUrl)) return null;
+                    let parsedUrl;
+                    try { parsedUrl = new URL(sourceUrl); } catch (e) { return null; }
+                    if (!title || (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:')) return null;
 
                     let img = it.thumbnail || (it.enclosure && it.enclosure.link) || '';
                     if (!img && it.description) {
@@ -2256,7 +2258,7 @@
                     if (!img) img = getFallbackImageForCategory(feed.category);
 
                     const rawDescription = String(it.description || it.content || '');
-                    const cleanSnippet = rawDescription.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().substring(0, 220);
+                    const cleanSnippet = rawDescription.replace(/<[^>]+>/g, ' ').trim().substring(0, 220);
 
                     return {
                         title,
@@ -2264,7 +2266,7 @@
                         image: img,
                         author: it.author || feed.name,
                         time: formatTimeAgo(it.pubDate),
-                        sourceUrl,
+                        sourceUrl: parsedUrl.href,
                         sourceName: feed.name,
                         content: cleanSnippet || 'Open the original publisher link for the full report.'
                     };
