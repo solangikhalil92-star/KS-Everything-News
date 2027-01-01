@@ -2335,7 +2335,19 @@
                     }))
                 ];
 
-                const results = await Promise.allSettled(jobs.map(job => job.run()));
+                // Query the free RSS converter one source at a time to reduce rate-limit errors.
+                const results = [];
+                for (let i = 0; i < jobs.length; i++) {
+                    try {
+                        const value = await jobs[i].run();
+                        results.push({ status: 'fulfilled', value });
+                    } catch (reason) {
+                        results.push({ status: 'rejected', reason });
+                    }
+                    if (i < jobs.length - 1) {
+                        await new Promise(resolve => setTimeout(resolve, 2200));
+                    }
+                }
                 const knownItems = new Set(allArticles.map(getArticleDedupeKey));
                 const freshItems = [];
                 let sourcesWithStories = 0;
@@ -2416,7 +2428,7 @@
 
         function startAutoStream() {
             if(streamTimer)clearInterval(streamTimer);
-            streamTimer=setInterval(()=>refreshAllLiveFeeds(false),300000);
+            streamTimer=setInterval(()=>refreshAllLiveFeeds(false),600000);
         }
 
         // ===== 12. Modal Article Reader & Text-to-Speech =====
