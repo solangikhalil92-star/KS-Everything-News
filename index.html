@@ -2135,14 +2135,14 @@
         // ===== 5. Client-Side Blogger JSONP Fetcher (Bypasses CORS 100%) =====
         function stripPublisherHtml(value) {
             const doc = new DOMParser().parseFromString(String(value || ''), 'text/html');
-            return (doc.body.textContent || '').replace(/\\s+/g, ' ').trim();
+            return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
         }
 
         function isUsablePublisherItem(title, description, publishedAt, maxAgeDays) {
-            const cleanTitle = String(title || '').replace(/\\s+/g, ' ').trim();
-            const cleanDescription = String(description || '').replace(/\\s+/g, ' ').trim();
+            const cleanTitle = String(title || '').replace(/\s+/g, ' ').trim();
+            const cleanDescription = String(description || '').replace(/\s+/g, ' ').trim();
             if (cleanTitle.length < 16 || cleanTitle.length > 190) return false;
-            if (/^(latest post|untitled|home|breaking news|body\\s*\\{|loading|no title)/i.test(cleanTitle)) return false;
+            if (/^(latest post|untitled|home|breaking news|body\s*\{|loading|no title)/i.test(cleanTitle)) return false;
             if (/font-family|background-color|margin:|padding:|<style|javascript:|undefined|null/i.test(cleanTitle)) return false;
             if (cleanDescription && /font-family|background-color|<style|<script/i.test(cleanDescription)) return false;
             if (publishedAt) {
