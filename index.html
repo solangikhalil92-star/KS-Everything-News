@@ -1848,6 +1848,7 @@
                 </section>
                 <section class="news-category-block" id="music-section" data-category="music">
                     <div class="section-header"><h2>🎵 Trending Songs &amp; Music Charts <span class="header-badge">Apple regional charts</span></h2><span class="live-source-note" id="musicChartUpdated">Fetching live charts…</span></div>
+                    <div class="news-grid" id="music-news-grid"></div>
                     <div class="music-chart-grid" id="musicChartGrid"><p class="feed-empty-state">Loading official chart data…</p></div>
                 </section>
 
@@ -2266,7 +2267,7 @@
             return new Promise((resolve, reject) => {
                 const callbackName = 'blogger_cb_' + Math.random().toString(36).slice(2, 10);
                 const script = document.createElement('script');
-                const feedUrl = 'https://' + blogConfig.domain + '/feeds/posts/default?alt=json-in-script&callback=' + callbackName + '&max-results=100';
+                const feedUrl = 'https://' + blogConfig.domain + '/feeds/posts/default?alt=json-in-script&callback=' + callbackName + '&max-results=500';
                 let finished = false;
                 const timer = setTimeout(() => {
                     cleanup();
@@ -2691,7 +2692,7 @@
         }
 
         async function fetchCachedFeed(key, loader, force = false) {
-            const cacheKey = 'newzhereit_live_feed_v3:' + key;
+            const cacheKey = 'newzhereit_live_feed_v4:' + key;
             const ttl = 5 * 60 * 1000;
             try {
                 const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
