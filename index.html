@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Newz Here IT | Pakistan, World, Business &amp; Technology News</title>
     
-    <!-- Primary SEO & Traffic Metadata -->
+    <!-- Search metadata and social previews -->
     <meta name="description" content="Newz Here IT brings Pakistan and world news, business updates and technology coverage with clear publisher attribution, useful context and original articles.">
     <!-- No keyword stuffing: focus on useful, reader-first content. -->
     <meta name="author" content="Khalil Ahmed Solangi">
@@ -1551,7 +1551,7 @@
 </head>
 <body>
 
-    <!-- Top Bar with Real Pakistan Standard Time & Network Quicklinks -->
+    <!-- Top Bar with Pakistan Standard Time -->
     <div class="top-bar">
         <div class="container">
             <div class="date-time">
@@ -1568,7 +1568,7 @@
             <div class="logo-area">
                 <div class="logo-icon" aria-hidden="true">NZ</div>
                 <div class="logo-text">
-                    <h1>K.S <span>Everything</span></h1>
+                    <h1>Newz Here IT</h1>
                     <p>Pakistan, World, Business & Technology News</p>
                 </div>
             </div>
@@ -1740,7 +1740,7 @@
         <h2 id="publisher-info-heading">Publisher Information &amp; Policies</h2>
         <div class="policy-grid">
           <article id="about"><h3>About Newz Here IT</h3>
-            <p>Newz Here IT is an independent information hub operated by K.S. Solangi. It helps readers discover reporting from external publishers, technology updates and practical information. We are not affiliated with external publishers unless clearly stated.</p>
+            <p>Newz Here IT is an independent information hub operated by Khalil Ahmed Solangi. It helps readers discover reporting from external publishers, technology updates and practical information. We are not affiliated with external publishers unless clearly stated.</p>
           </article>
           <article id="editorial-policy"><h3>Editorial Policy &amp; Corrections</h3>
             <p>We aim to identify the originating publisher, link to the original report and avoid presenting external reporting as our own. Headlines and summaries may be shortened for display. External feeds can contain errors, outdated material or incomplete descriptions; readers should check the original report and publication date.</p>
@@ -1793,7 +1793,7 @@
         </div>
     </footer>
 
-    <!-- Core Feed Integration & Traffic Machine JavaScript -->
+    <!-- Original Blogger Article Feed and Site Features -->
     <script>
         // Global State
         let allArticles = [];
@@ -1859,15 +1859,10 @@
             }, 4200);
         }
 
-        // ===== 4. Real Feed Sources: Big News Sites + Blogger Sites =====
-        // RSS Feeds from Big Sites (Converted via public high-availability RSS2JSON)
-        // Only this site's own Blogger posts are used as original editorial content.
+        // ===== 4. This Site's Own Blogger Article Feed =====
         const bloggerNetworkBlogs = [
             { domain: 'newzhereit.blogspot.com', category: 'editorial', name: 'Newz Here IT' }
         ];
-
-        // Only genuine publisher feed items are displayed; no invented starter stories.
-        const fallbackDatabase = [];
 
         function isUsablePublisherItem(title, description, publishedAt, maxAgeDays = 30) {
             const t = String(title || '').replace(/\s+/g, ' ').trim();
@@ -2239,7 +2234,7 @@
                     })),
                 ];
 
-                // Query the free RSS converter one source at a time to reduce rate-limit errors.
+                // Query the site's Blogger feed and handle failures without inventing sample stories.
                 const results = [];
                 for (let i = 0; i < jobs.length; i++) {
                     try {
@@ -2294,7 +2289,7 @@
                 }
                 const editorialGrid = document.getElementById("editorial-news-grid");
                 if (editorialGrid && !editorialGrid.querySelector(".news-card")) {
-                    editorialGrid.innerHTML = '<p class="feed-empty-state">No original articles are published yet. Publish a Blogger post on Newz Here IT and it will appear here automatically.</p>';
+                    editorialGrid.innerHTML = '<p class="feed-empty-state">No original articles are published yet. Publish a useful, original Blogger article on Newz Here IT and it will appear here automatically.</p>';
                 }
                 const totalSources = jobs.length;
                 if (status) {
