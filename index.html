@@ -2245,7 +2245,7 @@
             return new Promise((resolve, reject) => {
                 const callbackName = 'blogger_cb_' + Math.random().toString(36).slice(2, 10);
                 const script = document.createElement('script');
-                const feedUrl = 'https://' + blogConfig.domain + '/feeds/posts/default?alt=json-in-script&callback=' + callbackName + '&max-results=10';
+                const feedUrl = 'https://' + blogConfig.domain + '/feeds/posts/default?alt=json-in-script&callback=' + callbackName + '&max-results=100';
                 let finished = false;
                 const timer = setTimeout(() => {
                     cleanup();
@@ -2273,7 +2273,8 @@
                         const rawContent = entry.content && entry.content.$t ? entry.content.$t : '';
                         const rawSummary = entry.summary && entry.summary.$t ? entry.summary.$t : rawContent;
                         const snippet = stripPublisherHtml(rawSummary).slice(0, 240);
-                        const ageLimit = ['poetry','webtools','store','business'].includes(blogConfig.category) ? 3650 : 45;
+                        // Publisher archive mode: include older genuine posts as well as recent updates.
+                        const ageLimit = 36500;
                         if (!isUsablePublisherItem(title, snippet, publishedAt, ageLimit)) return null;
                         let imageUrl = '';
                         if (entry.media$thumbnail && entry.media$thumbnail.url) imageUrl = entry.media$thumbnail.url.replace('/s72-c/','/s600/');
@@ -2668,7 +2669,7 @@
         }
 
         async function fetchCachedFeed(key, loader, force = false) {
-            const cacheKey = 'newzhereit_live_feed_v2:' + key;
+            const cacheKey = 'newzhereit_live_feed_v3:' + key;
             const ttl = 5 * 60 * 1000;
             try {
                 const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
@@ -2723,7 +2724,7 @@
                 });
 
                 if (freshItems.length) {
-                    allArticles = [...freshItems, ...allArticles].slice(0, 180);
+                    allArticles = [...freshItems, ...allArticles].slice(0, 1200);
                     freshItems.forEach(item => addPostToGrid(item, true));
                     updateBreakingTicker(allArticles);
                     updateHeroSection(allArticles);
