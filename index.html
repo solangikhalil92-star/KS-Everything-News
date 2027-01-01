@@ -2065,9 +2065,9 @@
             try {
                 const doc = new DOMParser().parseFromString(source, 'text/html');
                 doc.querySelectorAll('script, style, noscript, iframe, object, embed').forEach(node => node.remove());
-                return String(doc.body.textContent || '').replace(/\\s+/g, ' ').trim();
+                return String(doc.body.textContent || '').replace(/\s+/g, ' ').trim();
             } catch (e) {
-                return source.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();
+                return source.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
             }
         }
 
