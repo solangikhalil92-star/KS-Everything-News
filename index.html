@@ -2148,6 +2148,9 @@
             { name: 'Collider', category: 'movies', url: 'https://collider.com/feed/' },
             { name: 'Google News - Upcoming Movies', category: 'movies', url: 'https://news.google.com/rss/search?q=upcoming+movies+film+release+trailers+when:7d&hl=en-US&gl=US&ceid=US:en' },
             { name: 'Google News - Bollywood Films', category: 'movies', url: 'https://news.google.com/rss/search?q=Bollywood+upcoming+movies+trailers+release+when:7d&hl=en-IN&gl=IN&ceid=IN:en' },
+            { name: 'Google News - UK Film Releases', category: 'movies', url: 'https://news.google.com/rss/search?q=UK+upcoming+films+movie+trailers+when:7d&hl=en-GB&gl=GB&ceid=GB:en' },
+            { name: 'Google News - Korean Cinema', category: 'movies', url: 'https://news.google.com/rss/search?q=Korean+cinema+upcoming+movie+trailer+when:7d&hl=en&gl=KR&ceid=KR:en' },
+            { name: 'Google News - Japanese Anime Films', category: 'movies', url: 'https://news.google.com/rss/search?q=Japanese+anime+movie+film+trailer+release+when:7d&hl=en&gl=JP&ceid=JP:en' }
             { name: 'Rolling Stone', category: 'music', url: 'https://www.rollingstone.com/feed/' },
             { name: 'Pitchfork', category: 'music', url: 'https://pitchfork.com/feed/feed-news/rss' },
             { name: 'Google News - Global Music Releases', category: 'music', url: 'https://news.google.com/rss/search?q=global+music+new+song+album+release+when:7d&hl=en-US&gl=US&ceid=US:en' },
@@ -2990,7 +2993,14 @@
         async function updateLiveMusicCharts() {
             const grid=document.getElementById('musicChartGrid'),status=document.getElementById('musicChartUpdated');
             if(!grid)return;
-            const regions=[{code:'us',name:'United States'},{code:'gb',name:'United Kingdom'},{code:'in',name:'India'},{code:'pk',name:'Pakistan'}];
+            const regions=[
+                {code:'us',name:'United States'},{code:'gb',name:'United Kingdom'},
+                {code:'in',name:'India'},{code:'pk',name:'Pakistan'},
+                {code:'ca',name:'Canada'},{code:'au',name:'Australia'},
+                {code:'jp',name:'Japan'},{code:'kr',name:'South Korea'},
+                {code:'fr',name:'France'},{code:'de',name:'Germany'},
+                {code:'br',name:'Brazil'},{code:'mx',name:'Mexico'}
+            ];
             grid.innerHTML='<p class="feed-empty-state">Fetching official regional charts…</p>';
             const results=await Promise.allSettled(regions.map(async region=>{
                 const r=await fetch('https://itunes.apple.com/'+region.code+'/rss/topsongs/limit=8/genre=34/json',{cache:'no-store'});
