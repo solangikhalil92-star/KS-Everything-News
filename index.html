@@ -1547,6 +1547,18 @@
                 font-size: 11px;
             }
         }
+    
+        .live-source-note{color:var(--muted-slate);font-size:.75rem;font-weight:500}
+        .music-chart-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+        .music-chart-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:14px;min-width:0}
+        .music-chart-card .track-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+        .music-chart-card img{width:66px;height:66px;border-radius:8px;object-fit:cover;flex:0 0 66px}
+        .music-chart-card .track-rank{color:var(--pink-600);font-weight:800;font-size:.78rem}
+        .music-chart-card h3{color:var(--charcoal);font-size:.9rem;line-height:1.35;margin:3px 0}
+        .music-chart-card p{color:var(--muted-slate);font-size:.76rem;margin:0 0 8px}
+        .music-chart-card audio{width:100%;height:34px}
+        .music-chart-card a{color:var(--pink-700);font-size:.78rem;font-weight:650}
+        @media(max-width:600px){.music-chart-grid{grid-template-columns:1fr 1fr;gap:10px}.music-chart-card{padding:10px}.music-chart-card img{width:54px;height:54px;flex-basis:54px}}
     </style>
 </head>
 <body>
@@ -1639,6 +1651,9 @@
                 <li><a onclick="filterCategory('business', event)">💰 Business &amp; Pension</a></li>
                 <li><a onclick="filterCategory('sports', event)">🏏 Sports</a></li>
                 <li><a onclick="filterCategory('entertainment', event)">🎬 Entertainment</a></li>
+                <li><a onclick="filterCategory('movies', event)">🎞️ Movies &amp; Trailers</a></li>
+                <li><a onclick="filterCategory('videos', event)">▶️ Trending Videos</a></li>
+                <li><a onclick="filterCategory('music', event)">🎵 Music &amp; Songs</a></li>
                 <li><a onclick="filterCategory('technology', event)">🤖 AI &amp; Tech</a></li>
                 <li><a onclick="filterCategory('webtools', event)">🛠️ Web Tools</a></li>
                 <li><a onclick="filterCategory('store', event)">🛍️ StoreHere4U</a></li>
@@ -1800,6 +1815,19 @@
                     </div>
                     <div class="news-grid" id="entertainment-news-grid"></div>
                 </div>
+
+                <section class="news-category-block" id="movies-section" data-category="movies">
+                    <div class="section-header"><h2>🎞️ Upcoming Movies &amp; Trailer News <span class="header-badge">Global publisher feeds</span></h2><span class="live-source-note">Live publisher feeds</span></div>
+                    <div class="news-grid" id="movies-news-grid"></div>
+                </section>
+                <section class="news-category-block" id="videos-section" data-category="videos">
+                    <div class="section-header"><h2>▶️ Latest Official Videos &amp; Trailers <span class="header-badge">Official YouTube channels</span></h2><span class="live-source-note">Source-linked video feed</span></div>
+                    <div class="news-grid" id="videos-news-grid"></div>
+                </section>
+                <section class="news-category-block" id="music-section" data-category="music">
+                    <div class="section-header"><h2>🎵 Trending Songs &amp; Music Charts <span class="header-badge">Apple regional charts</span></h2><span class="live-source-note" id="musicChartUpdated">Fetching live charts…</span></div>
+                    <div class="music-chart-grid" id="musicChartGrid"><p class="feed-empty-state">Loading official chart data…</p></div>
+                </section>
 
                 <!-- 5. AI & TECHNOLOGY SECTION (TechCrunch + AISolangiBot) -->
                 <div class="news-category-block" id="technology-section" data-category="technology">
@@ -2111,7 +2139,19 @@
             { name: 'TechCrunch', category: 'technology', url: 'https://techcrunch.com/feed/' },
             { name: 'BBC Sports', category: 'sports', url: 'https://feeds.bbci.co.uk/sport/rss.xml' },
             { name: 'BBC Business', category: 'business', url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },
-            { name: 'BBC Health', category: 'health', url: 'https://feeds.bbci.co.uk/news/health/rss.xml' }
+            { name: 'BBC Health', category: 'health', url: 'https://feeds.bbci.co.uk/news/health/rss.xml' },
+            { name: 'Variety', category: 'movies', url: 'https://variety.com/feed/' },
+            { name: 'Deadline Hollywood', category: 'movies', url: 'https://deadline.com/feed/' },
+            { name: 'Collider', category: 'movies', url: 'https://collider.com/feed/' },
+            { name: 'Google News - Upcoming Movies', category: 'movies', url: 'https://news.google.com/rss/search?q=upcoming+movies+film+release+trailers+when:7d&hl=en-US&gl=US&ceid=US:en' },
+            { name: 'Google News - Bollywood Films', category: 'movies', url: 'https://news.google.com/rss/search?q=Bollywood+upcoming+movies+trailers+release+when:7d&hl=en-IN&gl=IN&ceid=IN:en' },
+            { name: 'Rolling Stone', category: 'music', url: 'https://www.rollingstone.com/feed/' },
+            { name: 'Pitchfork', category: 'music', url: 'https://pitchfork.com/feed/feed-news/rss' },
+            { name: 'Google News - Global Music Releases', category: 'music', url: 'https://news.google.com/rss/search?q=global+music+new+song+album+release+when:7d&hl=en-US&gl=US&ceid=US:en' },
+            { name: 'Google News - K-pop & Asian Music', category: 'music', url: 'https://news.google.com/rss/search?q=K-pop+Asian+music+new+release+when:7d&hl=en&gl=US&ceid=US:en' },
+            { name: 'Sony Pictures Entertainment - Official YouTube', category: 'videos', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCz97F7dMxBNOfGYu3rx8aCw' },
+            { name: 'T-Series - Official YouTube', category: 'videos', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCq-Fj5jknLsUf-MWSy4_brA' },
+            { name: 'Sony Music India - Official YouTube', category: 'videos', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC56gTxNs4f9xZ7Pa2i5xNzg' }
         ];
 
         const bloggerNetworkBlogs = [
@@ -2320,7 +2360,10 @@
                 entertainment: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&h=300&fit=crop',
                 business: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=500&h=300&fit=crop',
                 sports: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=500&h=300&fit=crop',
-                health: 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=500&h=300&fit=crop'
+                health: 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=500&h=300&fit=crop',
+                movies: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&h=300&fit=crop',
+                videos: 'https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=500&h=300&fit=crop',
+                music: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=500&h=300&fit=crop'
             };
             return map[cat] || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=500&h=300&fit=crop';
         }
@@ -2347,6 +2390,10 @@
             } catch(e) {}
 
             const isSaved = isArticleBookmarked(item.title);
+            const isVideoFeed = item.category === 'videos';
+            const primaryAction = isVideoFeed
+                ? `<a href="${trackedSourceUrl}" target="_blank" rel="noopener noreferrer" class="dest-site-btn" onclick="event.stopPropagation()">▶ Watch on YouTube ↗</a>`
+                : `<button class="preview-btn" onclick="event.stopPropagation(); openModalFromItemIndex('${encodeURIComponent(JSON.stringify(item))}')">📖 Read</button>`;
 
             const card = document.createElement('div');
             card.className = 'news-card';
@@ -2369,9 +2416,7 @@
                         <a href="${trackedSourceUrl}" target="_blank" rel="noopener noreferrer" class="dest-site-btn" onclick="event.stopPropagation()">
                             🌐 Open Site ↗
                         </a>
-                        <button class="preview-btn" onclick="event.stopPropagation(); openModalFromItemIndex('${encodeURIComponent(JSON.stringify(item))}')">
-                            📖 Read
-                        </button>
+                        ${primaryAction}
                         <button class="share-card-btn" title="Share directly to WhatsApp" type="button">
                             💬
                         </button>
@@ -2391,6 +2436,7 @@
             }
 
             card.addEventListener('click', () => {
+                if (isVideoFeed) { window.open(trackedSourceUrl, '_blank', 'noopener,noreferrer'); return; }
                 openModal(item.title, tagText, item.image, `${item.author || 'News Desk'} | ${item.time || 'Live'}`, item.content, trackedSourceUrl);
             });
 
@@ -2935,6 +2981,37 @@
             if(w)try{const u='https://api.open-meteo.com/v1/forecast?latitude=24.8607&longitude=67.0011&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Asia%2FKarachi';const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json(),c=j?.current;if(!c)throw 0;const d={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Drizzle',53:'Drizzle',55:'Drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};w.innerHTML='<b style="font-size:26px;color:var(--primary);">'+Math.round(c.temperature_2m)+'°C</b><div>'+(d[c.weather_code]||'Current conditions')+'</div><small>Feels like '+Math.round(c.apparent_temperature)+'°C · Humidity '+c.relative_humidity_2m+'% · Wind '+c.wind_speed_10m+' km/h</small><p><small>Open-Meteo · Karachi</small></p>';}catch(e){w.textContent='Live weather data is temporarily unavailable.';}
         }
 
+
+        // Apple/iTunes regional Top Songs charts. Only actual returned chart items are rendered.
+        async function updateLiveMusicCharts() {
+            const grid=document.getElementById('musicChartGrid'),status=document.getElementById('musicChartUpdated');
+            if(!grid)return;
+            const regions=[{code:'us',name:'United States'},{code:'gb',name:'United Kingdom'},{code:'in',name:'India'},{code:'pk',name:'Pakistan'}];
+            grid.innerHTML='<p class="feed-empty-state">Fetching official regional charts…</p>';
+            const results=await Promise.allSettled(regions.map(async region=>{
+                const r=await fetch('https://itunes.apple.com/'+region.code+'/rss/topsongs/limit=8/genre=34/json',{cache:'no-store'});
+                if(!r.ok)throw new Error(region.name+' chart HTTP '+r.status);
+                const j=await r.json(),entries=j?.feed?.entry;
+                if(!Array.isArray(entries)||!entries.length)throw new Error('No chart entries: '+region.name);
+                return {region,entries};
+            }));
+            const tracks=[];
+            for(const result of results){
+                if(result.status!=='fulfilled'){console.warn('Music chart unavailable:',result.reason);continue;}
+                const {region,entries}=result.value;
+                entries.slice(0,8).forEach((e,i)=>{
+                    const imgs=e['im:image']||[];
+                    tracks.push({region:region.name,code:region.code,rank:i+1,title:e['im:name']?.label||'Unknown track',artist:e['im:artist']?.label||'Unknown artist',artwork:imgs.length?imgs[imgs.length-1].label:'',link:e.link?.[0]?.attributes?.href||e.id?.label||'https://music.apple.com/'+region.code+'/browse',preview:''});
+                });
+            }
+            if(!tracks.length){grid.innerHTML='<p class="feed-empty-state">Regional music charts are temporarily unavailable. No sample data is substituted.</p>';if(status)status.textContent='Live charts unavailable';return;}
+            await Promise.all(tracks.slice(0,8).map(async t=>{
+                try{const q=encodeURIComponent(t.title+' '+t.artist),r=await fetch('https://itunes.apple.com/search?term='+q+'&entity=song&limit=1&country='+t.code,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.results?.[0]?.previewUrl)t.preview=safeHttpUrl(j.results[0].previewUrl);}catch(e){}
+            }));
+            grid.innerHTML=tracks.map(t=>`<article class="music-chart-card"><div class="track-top"><img src="${escapeHtml(safeHttpUrl(t.artwork)||getFallbackImageForCategory('music'))}" alt="Album artwork for ${escapeHtml(t.title)}" loading="lazy"><div><span class="track-rank">#${t.rank} · ${escapeHtml(t.region)}</span><h3>${escapeHtml(t.title)}</h3><p>${escapeHtml(t.artist)}</p></div></div>${t.preview?`<audio controls preload="none" src="${escapeHtml(t.preview)}" aria-label="Preview ${escapeHtml(t.title)}"></audio>`:'<p>Audio preview unavailable.</p>'}<a href="${escapeHtml(safeHttpUrl(t.link)||'https://music.apple.com/')}" target="_blank" rel="noopener noreferrer">Open official music listing ↗</a></article>`).join('');
+            if(status)status.textContent='Apple regional charts · refreshed '+new Date().toLocaleTimeString();
+        }
+
         // ===== 18. Initialize Everything on Load =====
         document.addEventListener('DOMContentLoaded', async () => {
             updateBookmarksBadge();
@@ -2945,8 +3022,10 @@
             updateHeroSection(allArticles);
             updatePopularWidget(allArticles);
             updateLiveUtilityWidgets();
-            // Ten-minute polling balances freshness and public feed-service load.
+            await updateLiveMusicCharts();
+            // Publisher feeds refresh every 10 minutes; music charts every 30 minutes.
             startAutoStream();
+            setInterval(updateLiveMusicCharts,30*60*1000);
         });
 
         console.log('%c Newz Here IT News Network Hub Loaded ', 'background:#1a5632;color:#e8b830;font-size:20px;font-weight:bold;padding:8px 16px;border-radius:4px;');
