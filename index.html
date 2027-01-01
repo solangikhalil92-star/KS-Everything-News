@@ -1652,7 +1652,7 @@
                 <li><a onclick="filterCategory('sports', event)">🏏 Sports</a></li>
                 <li><a onclick="filterCategory('entertainment', event)">🎬 Entertainment</a></li>
                 <li><a onclick="filterCategory('movies', event)">🎞️ Movies &amp; Trailers</a></li>
-                <li><a onclick="filterCategory('videos', event)">▶️ Trending Videos</a></li>
+                <li><a onclick="filterCategory('videos', event)">▶️ Videos &amp; Trailers</a></li>
                 <li><a onclick="filterCategory('music', event)">🎵 Music &amp; Songs</a></li>
                 <li><a onclick="filterCategory('technology', event)">🤖 AI &amp; Tech</a></li>
                 <li><a onclick="filterCategory('webtools', event)">🛠️ Web Tools</a></li>
@@ -1821,7 +1821,7 @@
                     <div class="news-grid" id="movies-news-grid"></div>
                 </section>
                 <section class="news-category-block" id="videos-section" data-category="videos">
-                    <div class="section-header"><h2>▶️ Latest Official Videos &amp; Trailers <span class="header-badge">Official YouTube channels</span></h2><span class="live-source-note">Source-linked video feed</span></div>
+                    <div class="section-header"><h2>▶️ Video News &amp; Latest Official Uploads <span class="header-badge">Official YouTube channels</span></h2><span class="live-source-note">Source-linked video feed</span></div>
                     <div class="news-grid" id="videos-news-grid"></div>
                 </section>
                 <section class="news-category-block" id="music-section" data-category="music">
@@ -2136,6 +2136,9 @@
         const rssFeedSources = [
             { name: 'The Express Tribune', category: 'pakistan', url: 'https://tribune.com.pk/feed/latest' },
             { name: 'BBC World News', category: 'world', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
+            { name: 'The Guardian - World', category: 'world', url: 'https://www.theguardian.com/world/rss' },
+            { name: 'Al Jazeera - Global News', category: 'world', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+            { name: 'Google News - World Headlines', category: 'world', url: 'https://news.google.com/rss/search?q=world+news+latest+when:1d&hl=en-US&gl=US&ceid=US:en' },
             { name: 'TechCrunch', category: 'technology', url: 'https://techcrunch.com/feed/' },
             { name: 'BBC Sports', category: 'sports', url: 'https://feeds.bbci.co.uk/sport/rss.xml' },
             { name: 'BBC Business', category: 'business', url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },
@@ -2151,7 +2154,8 @@
             { name: 'Google News - K-pop & Asian Music', category: 'music', url: 'https://news.google.com/rss/search?q=K-pop+Asian+music+new+release+when:7d&hl=en&gl=US&ceid=US:en' },
             { name: 'Sony Pictures Entertainment - Official YouTube', category: 'videos', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCz97F7dMxBNOfGYu3rx8aCw' },
             { name: 'T-Series - Official YouTube', category: 'videos', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCq-Fj5jknLsUf-MWSy4_brA' },
-            { name: 'Sony Music India - Official YouTube', category: 'videos', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC56gTxNs4f9xZ7Pa2i5xNzg' }
+            { name: 'Sony Music India - Official YouTube', category: 'videos', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC56gTxNs4f9xZ7Pa2i5xNzg' },
+            { name: 'Google News - Viral Video Stories', category: 'videos', url: 'https://news.google.com/rss/search?q=viral+trending+video+official+music+video+when:7d&hl=en-US&gl=US&ceid=US:en' }
         ];
 
         const bloggerNetworkBlogs = [
