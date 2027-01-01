@@ -1595,14 +1595,14 @@
         <div class="container">
             <div class="sync-status">
                 <span class="sync-dot"></span>
-                <span>Live Publisher Feed Status: <span id="syncStatusText">Checking RSS and Blogger publisher feeds</span></span>
+                <span>Original Article Feed Status: <span id="syncStatusText">Checking Newz Here IT Blogger articles</span></span>
                 <span style="opacity:0.85; font-weight:normal; margin-left:8px;">(Total Live Fetched: <b id="totalFetchedCount">0</b>)</span>
             </div>
             <div class="sync-controls">
                 <button class="sync-btn" id="refreshFeedsBtn" onclick="refreshAllLiveFeeds()">
-                    🔄 <span id="refreshBtnText">Fetch Latest News</span>
+                    🔄 <span id="refreshBtnText">Refresh Articles</span>
                 </button>
-                <button class="sync-btn" id="toggleAutoBtn" onclick="toggleAutoStream()">⏸️ Pause Auto-Refresh</button>
+                <button class="sync-btn" id="toggleAutoBtn" onclick="toggleAutoStream()">⏸️ Pause Auto-Update</button>
             </div>
         </div>
     </div>
@@ -1614,10 +1614,6 @@
             <ul class="nav-links" id="navLinks">
                 <li><a class="active" onclick="filterCategory('all', event)">🏠 Home</a></li>
                 <li><a onclick="filterCategory('editorial', event)">✍️ Original Articles</a></li>
-                <li><a onclick="filterCategory('pakistan', event)">🇵🇰 Pakistan</a></li>
-                <li><a onclick="filterCategory('world', event)">🌍 World</a></li>
-                <li><a onclick="filterCategory('business', event)">💼 Business</a></li>
-                <li><a onclick="filterCategory('technology', event)">🤖 AI &amp; Tech</a></li>
                 <li><a onclick="filterCategory('bookmarks', event)">⭐ Saved (<span id="savedCount">0</span>)</a></li>
             </ul>
             <div class="nav-search">
@@ -1659,42 +1655,6 @@
                     <div class="section-header"><h2>Newz Here IT Original Articles</h2><span class="header-badge">Published by our editorial desk</span></div>
                     <div class="news-grid" id="editorial-news-grid"><p class="feed-empty-state">Loading original articles from this website…</p></div>
                 </section>
-
-                <!-- 1. PAKISTAN NEWS SECTION (Publisher headlines) -->
-                <div class="news-category-block" id="pakistan-section" data-category="pakistan">
-                    <div class="section-header">
-                        <h2><span class="icon">🇵🇰</span> Pakistan News <span class="header-badge">Publisher headlines</span></h2>
-                        <a href="https://newzhereit.blogspot.com/" target="_blank" rel="noopener" class="view-all">newzhereit.blogspot.com →</a>
-                    </div>
-                    <div class="news-grid" id="pakistan-news-grid"></div>
-                </div>
-
-                <!-- 2. WORLD & GLOBAL TECH SECTION (BBC World + NewzHereIT) -->
-                <div class="news-category-block" id="world-section" data-category="world">
-                    <div class="section-header">
-                        <h2><span class="icon">🌍</span> World News <span class="header-badge">Publisher headlines</span></h2>
-                        <a href="https://newzhereit.blogspot.com/" target="_blank" rel="noopener" class="view-all">newzhereit.blogspot.com →</a>
-                    </div>
-                    <div class="news-grid" id="world-news-grid"></div>
-                </div>
-
-                <!-- 5. AI & TECHNOLOGY SECTION (TechCrunch + AISolangiBot) -->
-                <div class="news-category-block" id="technology-section" data-category="technology">
-                    <div class="section-header">
-                        <h2><span class="icon">🤖</span> AI &amp; Technology <span class="header-badge">Technology publisher headlines</span></h2>
-                        <a href="https://newzhereit.blogspot.com/" class="view-all">View original articles →</a>
-                    </div>
-                    <div class="news-grid" id="technology-news-grid"></div>
-                </div>
-
-                <!-- Business News Section -->
-                <div class="news-category-block" id="business-section" data-category="business">
-                    <div class="section-header">
-                        <h2><span class="icon">💼</span> Business News <span class="header-badge">Publisher updates</span></h2>
-                        
-                    </div>
-                    <div class="news-grid" id="business-news-grid"></div>
-                </div>
 
                 <!-- SAVED BOOKMARKS SECTION (Initially hidden until clicked) -->
                 <div class="news-category-block" id="bookmarks-section" data-category="bookmarks" style="display:none;">
@@ -1901,13 +1861,6 @@
 
         // ===== 4. Real Feed Sources: Big News Sites + Blogger Sites =====
         // RSS Feeds from Big Sites (Converted via public high-availability RSS2JSON)
-        const rssFeedSources = [
-            { name: 'The Express Tribune', category: 'pakistan', url: 'https://tribune.com.pk/feed/latest' },
-            { name: 'BBC World News', category: 'world', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
-            { name: 'BBC Business', category: 'business', url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },
-            { name: 'TechCrunch', category: 'technology', url: 'https://techcrunch.com/feed/' }
-        ];
-
         // Only this site's own Blogger posts are used as original editorial content.
         const bloggerNetworkBlogs = [
             { domain: 'newzhereit.blogspot.com', category: 'editorial', name: 'Newz Here IT' }
@@ -2007,56 +1960,6 @@
 
                 document.head.appendChild(script);
             });
-        }
-
-        // ===== 6. RSS Feed Fetcher for Big Sites (Express Tribune, BBC, TechCrunch) =====
-        async function fetchRssFeed(feed) {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 12000);
-            try {
-                const proxyUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-                const res = await fetch(proxyUrl, { signal: controller.signal, cache: 'no-store' });
-                if (!res.ok) throw new Error('RSS proxy HTTP ' + res.status);
-                const data = await res.json();
-                if (data.status !== 'ok' || !Array.isArray(data.items)) {
-                    throw new Error(data.message || 'Invalid RSS response');
-                }
-
-                return data.items.slice(0, 12).map(it => {
-                    const title = String(it.title || '').trim();
-                    const sourceUrl = String(it.link || '').trim();
-                    let parsedUrl;
-                    try { parsedUrl = new URL(sourceUrl); } catch (e) { return null; }
-                    if (!title || (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:')) return null;
-
-                    let img = it.thumbnail || (it.enclosure && it.enclosure.link) || '';
-                    if (!img && it.description) {
-                        const match = String(it.description).match(/<img[^>]+src=["']([^"'>]+)["']/i);
-                        if (match) img = match[1];
-                    }
-                    img = safeHttpUrl(img) || getFallbackImageForCategory(feed.category);
-
-                    const rawDescription = String(it.description || it.content || '');
-                    const cleanSnippet = stripPublisherHtml(rawDescription).substring(0, 220);
-                    if (!isUsablePublisherItem(title, cleanSnippet, it.pubDate, 21)) return null;
-
-                    return {
-                        title,
-                        category: feed.category,
-                        image: img,
-                        author: it.author || feed.name,
-                        time: formatTimeAgo(it.pubDate),
-                        sourceUrl: parsedUrl.href,
-                        sourceName: feed.name,
-                        content: cleanSnippet || 'Open the original publisher link for the full report.'
-                    };
-                }).filter(Boolean).slice(0, 8);
-            } catch (e) {
-                console.warn('RSS fetch failed for ' + feed.name + ':', e.name === 'AbortError' ? 'request timed out' : e.message);
-                throw e;
-            } finally {
-                clearTimeout(timeout);
-            }
         }
 
         // Convert publisher HTML to plain text before displaying it in cards or previews.
@@ -2226,7 +2129,12 @@
         }
 
         function updateHeroSection(articles) {
-            if (!articles || articles.length === 0) return;
+            const hero = document.getElementById('hero-section');
+            if (!articles || articles.length === 0) {
+                if (hero) hero.style.display = 'none';
+                return;
+            }
+            if (hero) hero.style.display = 'grid';
             const top = articles[0];
 
             document.getElementById('heroMainTitle').textContent = top.title;
@@ -2321,7 +2229,7 @@
             const status = document.getElementById('syncStatusText');
             if (refreshBtn) refreshBtn.classList.add('active-refresh');
             if (refreshText) refreshText.textContent = 'Fetching Live...';
-            if (status) status.textContent = 'Checking publisher feeds in parallel…';
+            if (status) status.textContent = 'Checking Newz Here IT Blogger articles…';
 
             try {
                 const jobs = [
@@ -2329,10 +2237,6 @@
                         label: blog.name,
                         run: () => fetchBloggerPosts(blog)
                     })),
-                    ...rssFeedSources.map(feed => ({
-                        label: feed.name,
-                        run: () => fetchRssFeed(feed)
-                    }))
                 ];
 
                 // Query the free RSS converter one source at a time to reduce rate-limit errors.
@@ -2345,7 +2249,7 @@
                         results.push({ status: 'rejected', reason });
                     }
                     if (i < jobs.length - 1) {
-                        await new Promise(resolve => setTimeout(resolve, 2200));
+                        await new Promise(resolve => setTimeout(resolve, 500));
                     }
                 }
                 const knownItems = new Set(allArticles.map(getArticleDedupeKey));
@@ -2384,13 +2288,17 @@
                 const checkedAt = new Date().toLocaleTimeString('en-PK', {
                     hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
                 });
+                if (!allArticles.length) {
+                    const ticker = document.getElementById('tickerText');
+                    if (ticker) ticker.textContent = 'No original articles have been published yet. Check back after the next Blogger post.';
+                }
                 const editorialGrid = document.getElementById("editorial-news-grid");
                 if (editorialGrid && !editorialGrid.querySelector(".news-card")) {
                     editorialGrid.innerHTML = '<p class="feed-empty-state">No original articles are published yet. Publish a Blogger post on Newz Here IT and it will appear here automatically.</p>';
                 }
                 const totalSources = jobs.length;
                 if (status) {
-                    status.textContent = `Live check ${checkedAt}: ${sourcesWithStories}/${totalSources} sources returned stories; ${freshItems.length} new, ${allArticles.length} unique stories available${failedSources ? `; ${failedSources} source request(s) failed` : ''}.`;
+                    status.textContent = `Blogger check ${checkedAt}: ${sourcesWithStories}/${totalSources} own-site feeds returned posts; ${freshItems.length} new, ${allArticles.length} articles available${failedSources ? `; ${failedSources} request(s) failed` : ''}.`;
                 }
 
                 if (showManualToast) {
@@ -2400,8 +2308,8 @@
                 }
             } catch (e) {
                 console.error('Live feed refresh failed:', e);
-                if (status) status.textContent = 'Live feed check failed. Please retry; no sample stories are substituted.';
-                if (showManualToast) showToast('Live feed refresh failed. Please try again.');
+                if (status) status.textContent = 'Blogger article feed check failed. Please retry; no sample stories are substituted.';
+                if (showManualToast) showToast('Article refresh failed. Please try again.');
             } finally {
                 isRefreshingFeeds = false;
                 if (refreshBtn) refreshBtn.classList.remove('active-refresh');
@@ -2416,13 +2324,13 @@
             if (isAutoStreaming) {
                 clearInterval(streamTimer);
                 isAutoStreaming = false;
-                btn.textContent = '▶️ Resume Auto-Refresh';
+                btn.textContent = '▶️ Resume Auto-Update';
                 status.textContent = 'Automatic feed refresh paused (click Resume)';
             } else {
                 startAutoStream();
                 isAutoStreaming = true;
                 btn.textContent = '⏸️ Pause Auto-Refresh';
-                status.textContent = 'Checking RSS and Blogger publisher feeds';
+                status.textContent = 'Checking Newz Here IT Blogger articles';
             }
         }
 
@@ -2706,12 +2614,12 @@
             updateHeroSection(allArticles);
             updatePopularWidget(allArticles);
             updateLiveUtilityWidgets();
-            // Five-minute polling avoids excessive requests to public feed services.
+            // Ten-minute polling checks for newly published Blogger articles.
             startAutoStream();
         });
 
         console.log('%c Newz Here IT Loaded ', 'background:#1a5632;color:#e8b830;font-size:20px;font-weight:bold;padding:8px 16px;border-radius:4px;');
-        console.log('%c Live publisher feeds active (subject to source availability). ', 'color:#2e7d32;font-weight:bold;');
+        console.log('%c Original Blogger article feed active. ', 'color:#2e7d32;font-weight:bold;');
     </script>
 </body>
 </html>
