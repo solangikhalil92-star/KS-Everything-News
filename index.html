@@ -1396,6 +1396,10 @@
         .publisher-policies p { font-size:14px; line-height:1.75; color:#374151; margin-bottom:10px; }
         .publisher-policies a { color:var(--primary); text-decoration:underline; }
 
+        .feed-empty-state { grid-column: 1 / -1; padding: 16px; color: var(--gray); background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); }
+        .network-showcase-header { cursor: pointer; list-style: none; }
+        .network-showcase-header::-webkit-details-marker { display: none; }
+
         /* Footer */
         .footer {
             background: var(--primary-dark);
@@ -1656,11 +1660,11 @@
             <div class="main-left">
 
                 <!-- 🌐 Solangi Official Network Showcase Grid (All 17 Official Links with UTM Tracking) -->
-                <div class="network-showcase-box">
-                    <div class="network-showcase-header">
+                <details class="network-showcase-box">
+                    <summary class="network-showcase-header">
                         <h3>🌐 Newz Here IT Network Sites &amp; Tools</h3>
                         <span class="network-traffic-badge">🔗 Related Sites &amp; Services</span>
-                    </div>
+                    </summary>
                     <div class="network-buttons-grid">
                         <a href="https://breakingnews-4daily.blogspot.com/?utm_source=kseverything&utm_medium=hub_grid" target="_blank" rel="noopener" class="network-card-link">
                             <span class="link-title">📰 Breaking News 4 Daily ↗</span>
@@ -1731,7 +1735,7 @@
                             <span class="link-domain">ageretirecalculator.blogspot.com</span>
                         </a>
                     </div>
-                </div>
+                </details>
 
                 <!-- Hero Section (Dynamically Populated with Real Top Stories) -->
                 <div class="hero-section" id="hero-section">
@@ -2331,8 +2335,8 @@
             try {
                 const u = new URL(trackedSourceUrl);
                 if (trackedSourceUrl !== '#' && !u.searchParams.has('utm_source')) {
-                    u.searchParams.set('utm_source', 'kseverything');
-                    u.searchParams.set('utm_medium', 'news_hub');
+                    u.searchParams.set('utm_source', 'newzhereit');
+                    u.searchParams.set('utm_medium', 'publisher_feed');
                     trackedSourceUrl = u.toString();
                 }
             } catch(e) {}
@@ -2358,7 +2362,7 @@
                     <h3>${escapeHtml(item.title)}</h3>
                     <p class="card-snippet">${escapeHtml(snippet)}</p>
                     <div class="meta">
-                        <span class="author">${escapeHtml(item.author || 'Khalil Ahmed Solangi')}</span>
+                        <span class="author">${escapeHtml(item.author || item.sourceName || 'Publisher Desk')}</span>
                         <span class="time">${escapeHtml(item.time || 'Just now')}</span>
                     </div>
                     <div class="card-actions">
@@ -2522,6 +2526,24 @@
         }
 
         // ===== 10. Live Feed Refresh Orchestrator =====
+        function updateEmptyFeedMessages() {
+            document.querySelectorAll('.news-category-block').forEach(section => {
+                if (section.id === 'bookmarks-section') return;
+                const grid = section.querySelector('.news-grid');
+                if (!grid) return;
+                const empty = grid.querySelector('.feed-empty-state');
+                const hasCards = !!grid.querySelector('.news-card');
+                if (!hasCards && !empty) {
+                    const note = document.createElement('p');
+                    note.className = 'feed-empty-state';
+                    note.textContent = 'No recent posts are available from this section’s connected sources right now.';
+                    grid.appendChild(note);
+                } else if (hasCards && empty) {
+                    empty.remove();
+                }
+            });
+        }
+
         function getArticleDedupeKey(item) {
             const raw = item && (item.sourceUrl || item.title) || '';
             try {
@@ -2598,6 +2620,7 @@
                     updatePopularWidget(allArticles);
                 }
 
+                updateEmptyFeedMessages();
                 const countEl = document.getElementById('totalFetchedCount');
                 if (countEl) countEl.textContent = String(allArticles.length);
 
@@ -2663,7 +2686,7 @@
             document.getElementById('modalTitle').textContent = title || 'News Article';
             document.getElementById('modalTag').textContent = (tag || 'Update').toUpperCase();
             document.getElementById('modalImg').src = image || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&h=400&fit=crop';
-            document.getElementById('modalMeta').textContent = meta || 'Published by Khalil Ahmed Solangi';
+            document.getElementById('modalMeta').textContent = meta || 'Original publisher attribution';
             document.getElementById('modalContent').textContent = content || 'The publisher has not supplied a preview. Open the original source for the full report.';
 
             document.getElementById('modalSourceUrlText').textContent = finalSourceUrl;
