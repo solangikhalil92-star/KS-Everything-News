@@ -2224,6 +2224,27 @@
             return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
         }
 
+        function extractPublisherTitle(rawContent, sourceUrl) {
+            const doc = new DOMParser().parseFromString(String(rawContent || ''), 'text/html');
+            const candidates = [
+                doc.querySelector('article h1'),
+                doc.querySelector('h1'),
+                doc.querySelector('title'),
+                doc.querySelector('h2'),
+                doc.querySelector('h3')
+            ];
+            for (const node of candidates) {
+                const value = stripPublisherHtml(node ? node.innerHTML : '');
+                if (value.length >= 3 && value.length <= 190) return value;
+            }
+            try {
+                const slug = new URL(sourceUrl).pathname.split('/').filter(Boolean).pop() || '';
+                const readable = decodeURIComponent(slug).replace(/\.html?$/i, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+                if (readable.length >= 3) return readable.slice(0, 190);
+            } catch (e) {}
+            return '';
+        }
+
         function isUsablePublisherItem(title, description, publishedAt, maxAgeDays) {
             const cleanTitle = String(title || '').replace(/\s+/g, ' ').trim();
             const cleanDescription = String(description || '').replace(/\s+/g, ' ').trim();
@@ -2262,7 +2283,7 @@
                     cleanup();
                     const entries = data && data.feed && Array.isArray(data.feed.entry) ? data.feed.entry : [];
                     const items = entries.map(entry => {
-                        const title = entry.title && entry.title.$t ? String(entry.title.$t).trim() : '';
+                        let title = entry.title && entry.title.$t ? String(entry.title.$t).trim() : '';
                         const alternate = (entry.link || []).find(link => link.rel === 'alternate');
                         const sourceUrl = safeHttpUrl(alternate && alternate.href);
                         if (!sourceUrl) return null;
@@ -2271,6 +2292,7 @@
                         if (parsed.hostname !== blogConfig.domain) return null;
                         const publishedAt = entry.published && entry.published.$t ? entry.published.$t : '';
                         const rawContent = entry.content && entry.content.$t ? entry.content.$t : '';
+                        if (!title) title = extractPublisherTitle(rawContent, parsed.href);
                         const rawSummary = entry.summary && entry.summary.$t ? entry.summary.$t : rawContent;
                         const snippet = stripPublisherHtml(rawSummary).slice(0, 240);
                         // Publisher archive mode: include older genuine posts as well as recent updates.
