@@ -3,40 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Newz Here IT | News, Technology &amp; Useful Updates</title>
+    <title>Newz Here IT | Pakistan, World, Business &amp; Technology News</title>
     
     <!-- Primary SEO & Traffic Metadata -->
-    <meta name="description" content="Newz Here IT shares curated news links, technology updates and useful information, with source attribution and publisher editorial standards.">
+    <meta name="description" content="Newz Here IT brings Pakistan and world news, business updates and technology coverage with clear publisher attribution, useful context and original articles.">
     <!-- No keyword stuffing: focus on useful, reader-first content. -->
-    <meta name="author" content="K.S Solangi">
-    <meta name="robots" content="index, follow">
+    <meta name="author" content="Khalil Ahmed Solangi">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="googlebot" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#0d3d20">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <!-- Open Graph / Facebook & WhatsApp Viral Previews -->
     <link rel="canonical" href="https://newzhereit.blogspot.com/">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Newz Here IT | News, Technology &amp; Useful Updates">
-    <meta property="og:description" content="Curated news links, technology updates and useful information with source attribution.">
+    <meta property="og:title" content="Newz Here IT | Pakistan, World, Business &amp; Technology News">
+    <meta property="og:description" content="Pakistan and world news, business updates and technology coverage with clear publisher attribution and original articles.">
     <meta property="og:image" content="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200&h=630&fit=crop">
     <meta property="og:url" content="https://newzhereit.blogspot.com/">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Newz Here IT | News, Technology &amp; Useful Updates">
-    <meta name="twitter:description" content="Curated news links, technology updates and useful information with source attribution.">
+    <meta name="twitter:title" content="Newz Here IT | Pakistan, World, Business &amp; Technology News">
+    <meta name="twitter:description" content="Pakistan and world news, business updates and technology coverage with clear publisher attribution and original articles.">
     <meta name="twitter:image" content="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200&h=630&fit=crop">
 
     <!-- Schema.org JSON-LD Structured Data for News Aggregator -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Newz Here IT",
-      "url": "https://newzhereit.blogspot.com/",
-      "sameAs": [
-        "https://storehere4u.blogspot.com/",
-        "https://breakingnews-4daily.blogspot.com/",
-        "https://bollynewshere.blogspot.com/",
-        "https://www.seohere4free.online/"
+      "@graph": [
+        {"@type":"Organization","@id":"https://newzhereit.blogspot.com/#organization","name":"Newz Here IT","url":"https://newzhereit.blogspot.com/","description":"Independent publisher covering Pakistan, world, business and technology news with source attribution."},
+        {"@type":"WebSite","@id":"https://newzhereit.blogspot.com/#website","url":"https://newzhereit.blogspot.com/","name":"Newz Here IT","publisher":{"@id":"https://newzhereit.blogspot.com/#organization"},"inLanguage":"en"}
       ]
     }
     </script>
@@ -1399,6 +1397,9 @@
         .publisher-policies p { font-size:14px; line-height:1.75; color:#374151; margin-bottom:10px; }
         .publisher-policies a { color:var(--primary); text-decoration:underline; }
 
+        .feed-empty-state { grid-column: 1 / -1; padding: 18px; color: #555; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
         /* Footer */
         .footer {
             background: var(--primary-dark);
@@ -1566,7 +1567,7 @@
                 <a href="https://urdushayrihere.blogspot.com/" target="_blank" rel="noopener">Urdu Shayri</a> |
                 <a href="https://sindhipoetry4you.blogspot.com/" target="_blank" rel="noopener">Sindhi Poetry</a> |
                 <a href="https://www.seohere4free.online/" target="_blank" rel="noopener">SEO Free Tools</a>
-            </div>
+            
             <div class="social-links">
                 <a href="https://whatsapp.com" target="_blank" rel="noopener">💬 WhatsApp</a>
                 <a href="https://facebook.com" target="_blank" rel="noopener">📘 FB</a>
@@ -1578,11 +1579,11 @@
     <!-- Header -->
     <header class="header-main">
         <div class="container">
-            <div class="logo-area" onclick="filterCategory('all')">
-                <div class="logo-icon">KS</div>
+            <div class="logo-area">
+                <div class="logo-icon" aria-hidden="true">NZ</div>
                 <div class="logo-text">
                     <h1>K.S <span>Everything</span></h1>
-                    <p>News Network Hub | by Solangi</p>
+                    <p>Pakistan, World, Business & Technology News</p>
                 </div>
             </div>
             <div class="header-right-badges" aria-label="Publisher information">
@@ -1608,7 +1609,7 @@
         <div class="container">
             <div class="sync-status">
                 <span class="sync-dot"></span>
-                <span>Publisher Feed Monitor: <span id="syncStatusText">Checking RSS and Blogger publisher feeds</span></span>
+                <span>Live Publisher Feed Status: <span id="syncStatusText">Checking RSS and Blogger publisher feeds</span></span>
                 <span style="opacity:0.85; font-weight:normal; margin-left:8px;">(Total Live Fetched: <b id="totalFetchedCount">0</b>)</span>
             </div>
             <div class="sync-controls">
@@ -1626,20 +1627,15 @@
             <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu">☰</button>
             <ul class="nav-links" id="navLinks">
                 <li><a class="active" onclick="filterCategory('all', event)">🏠 Home</a></li>
+                <li><a onclick="filterCategory('editorial', event)">✍️ Original Articles</a></li>
                 <li><a onclick="filterCategory('pakistan', event)">🇵🇰 Pakistan</a></li>
                 <li><a onclick="filterCategory('world', event)">🌍 World</a></li>
-                <li><a onclick="filterCategory('business', event)">💰 Business &amp; Pension</a></li>
-                <li><a onclick="filterCategory('sports', event)">🏏 Sports</a></li>
-                <li><a onclick="filterCategory('entertainment', event)">🎬 Entertainment</a></li>
+                <li><a onclick="filterCategory('business', event)">💼 Business</a></li>
                 <li><a onclick="filterCategory('technology', event)">🤖 AI &amp; Tech</a></li>
-                <li><a onclick="filterCategory('webtools', event)">🛠️ Web Tools</a></li>
-                <li><a onclick="filterCategory('store', event)">🛍️ StoreHere4U</a></li>
-                <li><a onclick="filterCategory('poetry', event)">📝 Poetry</a></li>
-                <li><a onclick="filterCategory('health', event)">❤️ Health</a></li>
                 <li><a onclick="filterCategory('bookmarks', event)">⭐ Saved (<span id="savedCount">0</span>)</a></li>
             </ul>
             <div class="nav-search">
-                <input type="text" id="searchInput" placeholder="Search news, tools &amp; blogs..." aria-label="Search articles" oninput="handleSearch(this.value)">
+                <input type="text" id="searchInput" placeholder="Search news and articles..." aria-label="Search articles" oninput="handleSearch(this.value)">
                 <button aria-label="Search" onclick="handleSearch(document.getElementById('searchInput').value)">🔍</button>
             </div>
         </div>
@@ -1659,9 +1655,9 @@
                         <img id="heroMainImg" src="https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&h=500&fit=crop" alt="Featured News">
                         <div class="overlay">
                             <span class="category-tag" id="heroMainTag">Pakistan Breaking</span>
-                            <h2 id="heroMainTitle">Loading verified publisher headlines…</h2>
+                            <h2 id="heroMainTitle">Loading recent headlines from selected publishers…</h2>
                             <div class="meta">
-                                <span id="heroMainMeta">Waiting for publisher feed data</span>
+                                <span id="heroMainMeta">Waiting for live publisher feed data</span>
                                 <a id="heroMainDestLink" href="https://tribune.com.pk/" target="_blank" rel="noopener noreferrer" class="hero-dest-link" onclick="event.stopPropagation()">
                                     🌐 Read Full Story ↗
                                 </a>
@@ -1673,10 +1669,15 @@
                     </div>
                 </div>
 
-                <!-- 1. PAKISTAN NEWS SECTION (Express Tribune + NewzHereIT) -->
+                <section class="news-category-block" id="editorial-section" data-category="editorial">
+                    <div class="section-header"><h2>Newz Here IT Original Articles</h2><span class="header-badge">Published by our editorial desk</span></div>
+                    <div class="news-grid" id="editorial-news-grid"><p class="feed-empty-state">Loading original articles from this website…</p></div>
+                </section>
+
+                <!-- 1. PAKISTAN NEWS SECTION (Publisher headlines) -->
                 <div class="news-category-block" id="pakistan-section" data-category="pakistan">
                     <div class="section-header">
-                        <h2><span class="icon">🇵🇰</span> Pakistan News <span class="header-badge">Express Tribune &amp; NewzHereIT</span></h2>
+                        <h2><span class="icon">🇵🇰</span> Pakistan News <span class="header-badge">Publisher headlines</span></h2>
                         <a href="https://newzhereit.blogspot.com/" target="_blank" rel="noopener" class="view-all">newzhereit.blogspot.com →</a>
                     </div>
                     <div class="news-grid" id="pakistan-news-grid"></div>
@@ -1685,82 +1686,28 @@
                 <!-- 2. WORLD & GLOBAL TECH SECTION (BBC World + NewzHereIT) -->
                 <div class="news-category-block" id="world-section" data-category="world">
                     <div class="section-header">
-                        <h2><span class="icon">🌍</span> World News <span class="header-badge">BBC World &amp; NewzHereIT</span></h2>
+                        <h2><span class="icon">🌍</span> World News <span class="header-badge">Publisher headlines</span></h2>
                         <a href="https://newzhereit.blogspot.com/" target="_blank" rel="noopener" class="view-all">newzhereit.blogspot.com →</a>
                     </div>
                     <div class="news-grid" id="world-news-grid"></div>
                 </div>
 
-                <!-- 3. STORE & DEALS HUB (StoreHere4U) -->
-                <div class="news-category-block" id="store-section" data-category="store">
-                    <div class="section-header">
-                        <h2><span class="icon">🛍️</span> Store &amp; Deals Hub <span class="header-badge">StoreHere4U Official</span></h2>
-                        <a href="https://storehere4u.blogspot.com/" target="_blank" rel="noopener" class="view-all">storehere4u.blogspot.com →</a>
-                    </div>
-                    <div class="news-grid" id="store-news-grid"></div>
-                </div>
-
-                <!-- 4. BOLLYWOOD & ENTERTAINMENT (BollyNewsHere) -->
-                <div class="news-category-block" id="entertainment-section" data-category="entertainment">
-                    <div class="section-header">
-                        <h2><span class="icon">🎬</span> Bollywood &amp; Cinema <span class="header-badge">BollyNewsHere</span></h2>
-                        <a href="https://bollynewshere.blogspot.com/" target="_blank" rel="noopener" class="view-all">bollynewshere.blogspot.com →</a>
-                    </div>
-                    <div class="news-grid" id="entertainment-news-grid"></div>
-                </div>
-
                 <!-- 5. AI & TECHNOLOGY SECTION (TechCrunch + AISolangiBot) -->
                 <div class="news-category-block" id="technology-section" data-category="technology">
                     <div class="section-header">
-                        <h2><span class="icon">🤖</span> AI &amp; Technology <span class="header-badge">TechCrunch &amp; AISolangiBot</span></h2>
+                        <h2><span class="icon">🤖</span> AI &amp; Technology <span class="header-badge">Technology publisher headlines</span></h2>
                         <a href="https://aisolangibot.blogspot.com/" target="_blank" rel="noopener" class="view-all">aisolangibot.blogspot.com →</a>
                     </div>
                     <div class="news-grid" id="technology-news-grid"></div>
                 </div>
 
-                <!-- 6. WEB TOOLS & SEO SERVICES SECTION -->
-                <div class="news-category-block" id="webtools-section" data-category="webtools">
-                    <div class="section-header">
-                        <h2><span class="icon">🛠️</span> Web Tools &amp; SEO Utilities <span class="header-badge">SEOHere4Free &amp; OnlineWebToolzz</span></h2>
-                        <a href="https://www.seohere4free.online/" target="_blank" rel="noopener" class="view-all">seohere4free.online →</a>
-                    </div>
-                    <div class="news-grid" id="webtools-news-grid"></div>
-                </div>
-
-                <!-- 7. SINDHI & URDU POETRY SECTION -->
-                <div class="news-category-block" id="poetry-section" data-category="poetry">
-                    <div class="section-header">
-                        <h2><span class="icon">📝</span> Poetry &amp; Literature <span class="header-badge">SindhiPoetry4You &amp; UrduShayri</span></h2>
-                        <a href="https://urdushayrihere.blogspot.com/" target="_blank" rel="noopener" class="view-all">urdushayrihere.blogspot.com →</a>
-                    </div>
-                    <div class="news-grid" id="poetry-news-grid"></div>
-                </div>
-
-                <!-- 8. BUSINESS, PENSION & RETIREMENT SECTION -->
+                <!-- Business News Section -->
                 <div class="news-category-block" id="business-section" data-category="business">
                     <div class="section-header">
-                        <h2><span class="icon">💰</span> Business, Pension &amp; Retirement Calculators <span class="header-badge">Pension &amp; Age Calculators</span></h2>
-                        <a href="https://pensioncalculatorsite.blogspot.com/" target="_blank" rel="noopener" class="view-all">pensioncalculatorsite.blogspot.com →</a>
+                        <h2><span class="icon">💼</span> Business News <span class="header-badge">Publisher updates</span></h2>
+                        
                     </div>
                     <div class="news-grid" id="business-news-grid"></div>
-                </div>
-
-                <!-- 9. SPORTS SECTION (BBC Sports & Cricket) -->
-                <div class="news-category-block" id="sports-section" data-category="sports">
-                    <div class="section-header">
-                        <h2><span class="icon">🏏</span> Sports News <span class="header-badge">BBC Sports &amp; Cricket Desk</span></h2>
-                        <a href="https://newzhereit.blogspot.com/" target="_blank" rel="noopener" class="view-all">newzhereit.blogspot.com →</a>
-                    </div>
-                    <div class="news-grid" id="sports-news-grid"></div>
-                </div>
-
-                <!-- 10. HEALTH & WELLNESS SECTION -->
-                <div class="news-category-block" id="health-section" data-category="health">
-                    <div class="section-header">
-                        <h2><span class="icon">❤️</span> Health &amp; Medical AI <span class="header-badge">Global Health Updates</span></h2>
-                        <a href="https://newzhereit.blogspot.com/" target="_blank" rel="noopener" class="view-all">newzhereit.blogspot.com →</a>
-                    </div>
-                    <div class="news-grid" id="health-news-grid"></div>
                 </div>
 
                 <!-- SAVED BOOKMARKS SECTION (Initially hidden until clicked) -->
@@ -1779,7 +1726,6 @@
             <!-- Right Sidebar Widgets -->
             <aside class="main-right">
                 
-                <!-- Solangi Network Quick Portal Widget -->
                 <div class="widget">
                     <div class="widget-header"><span class="icon">🌐</span> Solangi Network Sites</div>
                     <div class="widget-body">
@@ -1803,11 +1749,11 @@
                             <li><a href="https://ageretirecalculator.blogspot.com/?utm_source=kseverything&utm_medium=sidebar" target="_blank" rel="noopener">📅 Age &amp; Retire Calculator ↗</span></a></li>
                         </ul>
                     </div>
-                </div>
+                
 
                 <!-- Most Popular Trending Articles -->
                 <div class="widget">
-                    <div class="widget-header"><span class="icon">📰</span> Latest Network Stories</div>
+                    <div class="widget-header"><span class="icon">📰</span> Latest Publisher Headlines</div>
                     <div class="widget-body">
                         <ul class="popular-list" id="popularListContainer">
                             <!-- Populated dynamically -->
@@ -1833,7 +1779,7 @@
                 <span class="modal-tag" id="modalTag">News</span>
                 <h2 id="modalTitle">Article Title</h2>
                 <div class="modal-meta">
-                    <span id="modalMeta">Published by K.S Solangi | Live Feed</span>
+                    <span id="modalMeta">Published by Khalil Ahmed Solangi | Live Feed</span>
                     <button class="speech-btn" id="speechToggleBtn" onclick="toggleTextToSpeech()">🔊 Listen to Article</button>
                 </div>
                 
@@ -1892,7 +1838,7 @@
             <p>We may update these terms and site features when necessary. If you believe material on this site infringes your rights, send a request identifying the relevant URL and explaining the issue.</p>
           </article>
           <article id="contact"><h3>Contact &amp; Copyright Requests</h3>
-            <p>For corrections, privacy questions, feedback or copyright concerns, use the published <a href="https://newzhereit.blogspot.com/p/contact.html">Newz Here IT Contact page</a>. This link must lead to a live Blogger page with a working contact method before AdSense review.</p>
+            <p>For corrections, privacy questions, feedback or copyright concerns, use the Contact link in the site navigation/footer. Publish a working Blogger Contact page before applying for advertising.</p>
           </article>
         </div>
       </div>
@@ -1903,7 +1849,7 @@
         <div class="container">
             <div>
                 <h4>About Newz Here IT</h4>
-                <p class="about-text">An independent information hub that helps readers discover reporting from external publishers. Headlines and excerpts are attributed to their original sources; open the publisher website for the complete report.</p>
+                <p class="about-text">Newz Here IT publishes original explainers and curated publisher headlines across Pakistan, world affairs, business and technology. External headlines are clearly attributed and link to the originating publisher.</p>
             </div>
             <div>
                 <h4>Editorial information</h4>
@@ -1995,59 +1941,32 @@
         // ===== 4. Real Feed Sources: Big News Sites + Blogger Sites =====
         // RSS Feeds from Big Sites (Converted via public high-availability RSS2JSON)
         const rssFeedSources = [
-            {
-                name: 'The Express Tribune',
-                category: 'pakistan',
-                url: 'https://tribune.com.pk/feed/latest',
-                fallbackUrl: 'https://tribune.com.pk/'
-            },
-            {
-                name: 'BBC World News',
-                category: 'world',
-                url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
-                fallbackUrl: 'https://bbc.com/news/world'
-            },
-            {
-                name: 'TechCrunch',
-                category: 'technology',
-                url: 'https://techcrunch.com/feed/',
-                fallbackUrl: 'https://techcrunch.com/'
-            },
-            {
-                name: 'BBC Sports',
-                category: 'sports',
-                url: 'https://feeds.bbci.co.uk/sport/rss.xml',
-                fallbackUrl: 'https://bbc.com/sport'
-            },
-            {
-                name: 'BBC Business',
-                category: 'business',
-                url: 'https://feeds.bbci.co.uk/news/business/rss.xml',
-                fallbackUrl: 'https://bbc.com/news/business'
-            },
-            {
-                name: 'BBC Health',
-                category: 'health',
-                url: 'https://feeds.bbci.co.uk/news/health/rss.xml',
-                fallbackUrl: 'https://bbc.com/news/health'
-            }
+            { name: 'The Express Tribune', category: 'pakistan', url: 'https://tribune.com.pk/feed/latest' },
+            { name: 'BBC World News', category: 'world', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
+            { name: 'BBC Business', category: 'business', url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },
+            { name: 'TechCrunch', category: 'technology', url: 'https://techcrunch.com/feed/' }
         ];
 
-        // Blogger Blogs from the User's Network (queried via client-side JSONP for zero CORS blockage)
+        // Only this site's own Blogger posts are used as original editorial content.
         const bloggerNetworkBlogs = [
-            { domain: 'breakingnews-4daily.blogspot.com', category: 'pakistan', name: 'Breaking News 4 Daily' },
-            { domain: 'storehere4u.blogspot.com', category: 'store', name: 'Store Here 4U' },
-            { domain: 'bollynewshere.blogspot.com', category: 'entertainment', name: 'Bolly News Here' },
-            { domain: 'urdushayrihere.blogspot.com', category: 'poetry', name: 'Urdu Shayri Here' },
-            { domain: 'sindhipoetry4you.blogspot.com', category: 'poetry', name: 'Sindhi Poetry 4 You' },
-            { domain: 'aisolangibot.blogspot.com', category: 'technology', name: 'AI Solangi Bot' },
-            { domain: 'newzhereit.blogspot.com', category: 'world', name: 'Newz Here IT' }
+            { domain: 'newzhereit.blogspot.com', category: 'editorial', name: 'Newz Here IT' }
         ];
 
         // Only genuine publisher feed items are displayed; no invented starter stories.
         const fallbackDatabase = [];
 
-        // ===== 5. Client-Side Blogger JSONP Fetcher (Bypasses CORS 100%) =====
+        function isUsablePublisherItem(title, description, publishedAt, maxAgeDays = 30) {
+            const t = String(title || '').replace(/\s+/g, ' ').trim();
+            const d = String(description || '').replace(/\s+/g, ' ').trim();
+            if (t.length < 18 || t.length > 180) return false;
+            if (/^(latest post|untitled|home|breaking news|body\s*\{|\.?[a-z-]+\s*\{)/i.test(t)) return false;
+            if (/font-family|background-color|margin:|padding:|<style|javascript:|undefined|null/i.test(t)) return false;
+            if (d && /font-family|background-color|<style|<script/i.test(d)) return false;
+            if (publishedAt) { const stamp = new Date(publishedAt).getTime(); if (Number.isFinite(stamp)) { const age = Date.now() - stamp; if (age > maxAgeDays * 86400000 || age < -86400000) return false; } }
+            return true;
+        }
+
+        // ===== 5. Client-Side Blogger JSONP Fetcher =====
         function fetchBloggerPosts(blogConfig) {
             return new Promise((resolve, reject) => {
                 const cbName = 'blogger_cb_' + Math.random().toString(36).substring(2, 9);
@@ -2084,7 +2003,7 @@
                             }
                         }
                         
-                        let title = entry.title && entry.title.$t ? entry.title.$t : `Latest Post from ${blogConfig.name}`;
+                        let title = entry.title && entry.title.$t ? String(entry.title.$t).trim() : '';
                         
                         // Extract image
                         let img = '';
@@ -2099,13 +2018,12 @@
 
                         // Extract readable text, not publisher HTML or embedded script/style content.
                         const rawSummary = (entry.summary && entry.summary.$t) || (entry.content && entry.content.$t) || '';
-                        const snippet = stripPublisherHtml(rawSummary).substring(0, 160);
-                        if (!snippet) snippet = 'Click to read full story on ' + blogConfig.name + '.';
+                        let snippet = stripPublisherHtml(rawSummary).substring(0, 160);
+                        if (!snippet) snippet = 'Open the original article on ' + blogConfig.name + '.';
 
-                        let timeAgo = 'Recently';
-                        if (entry.published && entry.published.$t) {
-                            timeAgo = formatTimeAgo(entry.published.$t);
-                        }
+                        const publishedAt = entry.published && entry.published.$t ? entry.published.$t : '';
+                        if (!isUsablePublisherItem(title, snippet, publishedAt, 3650)) return null;
+                        let timeAgo = publishedAt ? formatTimeAgo(publishedAt) : 'Published on this site';
 
                         return {
                             title: title,
@@ -2117,7 +2035,7 @@
                             sourceName: blogConfig.domain,
                             content: stripPublisherHtml((entry.content && entry.content.$t) || snippet).substring(0, 800) || snippet
                         };
-                    });
+                    }).filter(Boolean);
                     resolve(items);
                 };
 
@@ -2143,7 +2061,7 @@
                     throw new Error(data.message || 'Invalid RSS response');
                 }
 
-                return data.items.slice(0, 8).map(it => {
+                return data.items.slice(0, 12).map(it => {
                     const title = String(it.title || '').trim();
                     const sourceUrl = String(it.link || '').trim();
                     let parsedUrl;
@@ -2159,6 +2077,7 @@
 
                     const rawDescription = String(it.description || it.content || '');
                     const cleanSnippet = stripPublisherHtml(rawDescription).substring(0, 220);
+                    if (!isUsablePublisherItem(title, cleanSnippet, it.pubDate, 21)) return null;
 
                     return {
                         title,
@@ -2170,7 +2089,7 @@
                         sourceName: feed.name,
                         content: cleanSnippet || 'Open the original publisher link for the full report.'
                     };
-                }).filter(Boolean);
+                }).filter(Boolean).slice(0, 8);
             } catch (e) {
                 console.warn('RSS fetch failed for ' + feed.name + ':', e.name === 'AbortError' ? 'request timed out' : e.message);
                 throw e;
@@ -2226,7 +2145,7 @@
             const tagText = item.category.charAt(0).toUpperCase() + item.category.slice(1);
             const snippet = item.content ? item.content.substring(0, 105) + (item.content.length > 105 ? '...' : '') : 'Open the publisher link for the full report.';
             
-            // Append UTM parameters so destination site tracks traffic coming from K.S Everything Hub
+            // Append UTM parameters so destination site tracks traffic coming from Newz Here IT Hub
             let trackedSourceUrl = safeHttpUrl(item.sourceUrl) || '#';
             try {
                 const u = new URL(trackedSourceUrl);
@@ -2250,7 +2169,7 @@
                 <div class="card-img">
                     <img src="${escapeHtml(safeHttpUrl(item.image) || getFallbackImageForCategory(item.category))}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.src='${getFallbackImageForCategory(item.category)}'">
                     <span class="tag">${tagText}</span>
-                    <a href="${trackedSourceUrl}" target="_blank" rel="noopener noreferrer" class="source-badge-link" onclick="event.stopPropagation()" title="Open Original: ${sourceHostname}">
+                    <a href="${escapeHtml(trackedSourceUrl)}" target="_blank" rel="noopener noreferrer" class="source-badge-link" onclick="event.stopPropagation()" title="Open Original: ${sourceHostname}">
                         🌐 ${sourceHostname} ↗
                     </a>
                 </div>
@@ -2367,12 +2286,12 @@
                 const div = document.createElement('div');
                 div.className = 'hero-side-item';
                 div.innerHTML = `
-                    <img src="${sideItem.image}" alt="${escapeHtml(sideItem.title)}" onerror="this.src='${getFallbackImageForCategory(sideItem.category)}'">
+                    <img src="${escapeHtml(safeHttpUrl(sideItem.image) || getFallbackImageForCategory(sideItem.category))}" alt="${escapeHtml(sideItem.title)}" onerror="this.src='${getFallbackImageForCategory(sideItem.category)}'">
                     <div class="side-content">
                         <h4>${escapeHtml(sideItem.title)}</h4>
                         <div class="meta">
                             <span>${escapeHtml(sideItem.time || 'Live')}</span>
-                            <a href="${sideItem.sourceUrl}" target="_blank" rel="noopener" class="side-source-link" onclick="event.stopPropagation()">
+                            <a href="${escapeHtml(safeHttpUrl(sideItem.sourceUrl) || "#")}" target="_blank" rel="noopener" class="side-source-link" onclick="event.stopPropagation()">
                                 ${escapeHtml(sideItem.sourceName || 'Visit ↗')}
                             </a>
                         </div>
@@ -2551,7 +2470,7 @@
             document.getElementById('modalTitle').textContent = title || 'News Article';
             document.getElementById('modalTag').textContent = (tag || 'Update').toUpperCase();
             document.getElementById('modalImg').src = safeHttpUrl(image) || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&h=400&fit=crop';
-            document.getElementById('modalMeta').textContent = meta || 'Published by K.S Solangi';
+            document.getElementById('modalMeta').textContent = meta || 'Published by Khalil Ahmed Solangi';
             document.getElementById('modalContent').textContent = content || 'The publisher has not supplied a preview. Open the original source for the full report.';
 
             document.getElementById('modalSourceUrlText').textContent = finalSourceUrl;
@@ -2634,7 +2553,7 @@
 
         // ===== 13. Viral Social Sharing Engine =====
         function shareDirectToWhatsApp(title, url) {
-            const shareText = `*${title}*\n\nRead more on K.S Everything News Hub:\n${url}`;
+            const shareText = `*${title}*\n\nRead more on Newz Here IT:\n${url}`;
             const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
             window.open(waUrl, '_blank');
         }
@@ -2662,7 +2581,7 @@
         }
 
         function shareHubToWhatsApp() {
-            const text = `*K.S Everything News Network Hub*\nGet all Pakistan Breaking News, Tech, Store Deals & Tools in one live dashboard:\n${window.location.href}`;
+            const text = `*Newz Here IT*\nGet all Pakistan Breaking News, Tech, Store Deals & Tools in one live dashboard:\n${window.location.href}`;
             window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
         }
 
@@ -2814,8 +2733,8 @@
             startAutoStream();
         });
 
-        console.log('%c K.S Everything News Network Hub Loaded ', 'background:#1a5632;color:#e8b830;font-size:20px;font-weight:bold;padding:8px 16px;border-radius:4px;');
-        console.log('%c Live Blogger JSONP + RSS2JSON Feeds Active! ', 'color:#2e7d32;font-weight:bold;');
+        console.log('%c Newz Here IT Loaded ', 'background:#1a5632;color:#e8b830;font-size:20px;font-weight:bold;padding:8px 16px;border-radius:4px;');
+        console.log('%c Live publisher feeds active (subject to source availability). ', 'color:#2e7d32;font-weight:bold;');
     </script>
 </body>
 </html>
