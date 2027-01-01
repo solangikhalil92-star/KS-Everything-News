@@ -2190,22 +2190,17 @@
                         // Extract image
                         let img = '';
                         if (entry.media$thumbnail && entry.media$thumbnail.url) {
-                            img = entry.media$thumbnail.url.replace('/s72-c/', '/s600/');
+                            img = String(entry.media$thumbnail.url).replace('/s72-c/', '/s600/');
                         } else if (entry.content && entry.content.$t) {
                             const match = entry.content.$t.match(/<img[^>]+src=["']([^"'>]+)["']/i);
                             if (match) img = match[1];
                         }
-                        if (!img) {
-                            img = getFallbackImageForCategory(blogConfig.category);
-                        }
+                        // Only render valid HTTP(S) image URLs supplied by the publisher.
+                        img = safeHttpUrl(img) || getFallbackImageForCategory(blogConfig.category);
 
-                        // Extract content / snippet
-                        let snippet = '';
-                        if (entry.summary && entry.summary.$t) {
-                            snippet = entry.summary.$t.replace(/<[^>]+>/g, '').trim().substring(0, 160);
-                        } else if (entry.content && entry.content.$t) {
-                            snippet = entry.content.$t.replace(/<[^>]+>/g, '').trim().substring(0, 160);
-                        }
+                        // Extract readable text, not publisher HTML or embedded script/style content.
+                        const rawSummary = (entry.summary && entry.summary.$t) || (entry.content && entry.content.$t) || '';
+                        const snippet = stripPublisherHtml(rawSummary).substring(0, 160);
                         if (!snippet) snippet = 'Click to read full story on ' + blogConfig.name + '.';
 
                         let timeAgo = 'Recently';
@@ -2221,7 +2216,7 @@
                             time: timeAgo,
                             sourceUrl: link,
                             sourceName: blogConfig.domain,
-                            content: (entry.content && entry.content.$t) ? entry.content.$t.replace(/<[^>]+>/g, ' ').substring(0, 800) : snippet
+                            content: stripPublisherHtml((entry.content && entry.content.$t) || snippet).substring(0, 800) || snippet
                         };
                     });
                     resolve(items);
@@ -2264,7 +2259,7 @@
                     img = safeHttpUrl(img) || getFallbackImageForCategory(feed.category);
 
                     const rawDescription = String(it.description || it.content || '');
-                    const cleanSnippet = rawDescription.replace(/<[^>]+>/g, ' ').trim().substring(0, 220);
+                    const cleanSnippet = stripPublisherHtml(rawDescription).substring(0, 220);
 
                     return {
                         title,
@@ -2282,6 +2277,18 @@
                 throw e;
             } finally {
                 clearTimeout(timeout);
+            }
+        }
+
+        // Convert publisher HTML to plain text before displaying it in cards or previews.
+        function stripPublisherHtml(value) {
+            const source = String(value || '');
+            try {
+                const doc = new DOMParser().parseFromString(source, 'text/html');
+                doc.querySelectorAll('script, style, noscript, iframe, object, embed').forEach(node => node.remove());
+                return String(doc.body.textContent || '').replace(/\\s+/g, ' ').trim();
+            } catch (e) {
+                return source.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();
             }
         }
 
